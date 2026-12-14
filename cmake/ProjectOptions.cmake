@@ -1,5 +1,5 @@
 option(MCSTACK_WARNINGS_AS_ERRORS "Treat compiler warnings as error" OFF)
-option(MCSTACK_SANITIZE "Build withAddressSanitizer and UndefinedBehaviorSanitizer" OFF)
+option(MCSTACK_SANITIZE "Build with AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
 
 function(mcstack_set_warnings target)
     target_compile_options(${target} PRIVATE

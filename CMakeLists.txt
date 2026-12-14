@@ -9,9 +9,12 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 # Writes compile_commands.json so clangd and clang-tidy understand the project
 set(CMAKE_EXPORT_COMPILE_COMM   ANDS ON)
 
+# Warning helper and sanitizer option
+include(cmake/ProjectOptions.cmake)
+
 # Adds the BUILD_TESTING option (ON by default) and enables ctest
 include(CTest)
-include(cmake/ProjectOptions.cmake)
+
 add_subdirectory(core)
 add_subdirectory(app)
 
