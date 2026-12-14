@@ -1,0 +1,6 @@
+{
+  "cmake.useCMakePresets": "always",
+  "editor.formatOnSave": true,
+  "clangd.arguments": ["--compile-commands-dir=${workspaceFolder}/build/debug", "--clang-tidy"],
+  "C_Cpp.intelliSenseEngine": "disabled"
+}
