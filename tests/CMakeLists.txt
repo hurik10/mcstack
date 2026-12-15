@@ -9,6 +9,7 @@ FetchContent_MakeAvailable(googletest)
 
 add_executable(mcstack_tests
   test_saturate.cpp
+  units_test.cpp
 )
 target_link_libraries(mcstack_tests PRIVATE mcstack::core GTest::gtest_main)
 mcstack_set_warnings(mcstack_tests)
