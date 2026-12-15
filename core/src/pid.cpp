@@ -19,8 +19,15 @@ Pid::Pid(PidGains gains, Force outputMin, Force outputMax)
   if (!isNonNegative(kp_) || !isNonNegative(ki_) || !isNonNegative(kd_)) {
     throw std::invalid_argument("gains must be finite and >= 0");
   }
+  if (!std::isfinite(outputMin_) || !std::isfinite(outputMax_) || outputMin_ >= outputMax_) {
+    throw std::invalid_argument("limits must be finite with min < max");
+  }
 }
-Force Pid::compute(Position target, Position position, Seconds /* dt */) {
+Force Pid::compute(Position target, Position position, Seconds dt) {
+  if (!std::isfinite(dt.value) || dt.value <= 0.0) {
+    throw std::invalid_argument("dt must be finite and > 0");
+  }
+
   const double error = target.value - position.value;
   const double output = kp_ * error;
   return Force{std::clamp(output, outputMin_, outputMax_)};
