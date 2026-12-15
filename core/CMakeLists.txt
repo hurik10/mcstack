@@ -1,5 +1,6 @@
 add_library(mcstack_core
   src/saturate.cpp
+  src/pid.cpp
 )
 add_library(mcstack::core ALIAS mcstack_core)
 

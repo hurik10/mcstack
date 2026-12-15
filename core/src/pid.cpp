@@ -1,0 +1,54 @@
+#include "mcstack/pid.hpp"
+
+#include <algorithm>
+
+#include "mcstack/units.hpp"
+
+namespace mcstack {
+
+Pid::Pid(PidGains gains, Force outputMin, Force outputMax)
+    : kp_(gains.kp),
+      ki_(gains.ki),
+      kd_(gains.kd),
+      outputMin_(outputMin.value),
+      outputMax_(outputMax.value) {}
+
+Force Pid::compute(Position target, Position position, Seconds /* dt */) {
+  const double error = target.value - position.value;
+  const double output = kp_ * error;
+  return Force{std::clamp(output, outputMin_, outputMax_)};
+}
+
+}  // namespace mcstack
+
+/*
+    e = target - position
+    P = kp * e
+    D = 0
+    if previousPosition exists:
+        D = -kd * (position - previousPosition) / dt
+
+    candidateI = integral + ki * e * dt
+    u = P + candidateI + D
+    pushesFurther = (u > outputMax and e > 0) or (u < outputMin and e < 0)
+    if not pushesFurther:
+        integral = candidateI                      // decide first, then store
+
+    previousPosition = position
+    return clamp(P + integral + D, outputMin, outputMax) */
+
+// = 0.0;
+//   double integral = 0.0;
+//   bool pushesFurther = false;
+
+//   double candidateI = integral + (ki_ * error * dt.value);
+//   double u = output + candidateI + D;
+//   double D ;
+//   pushesFurther = (u > outputMax_ and error > 0) or (u < outputMin_ and error < 0);
+//   if (not pushesFurther) {
+//     integral = candidateI;  // decide first, then store
+//   }
+//   // previousPosition = position
+//   //    return Force{0.0};
+//   //   return Force{u};
+//   return Force{std::clamp(output + integral + D, outputMin_, outputMax_)}
