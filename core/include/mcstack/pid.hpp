@@ -22,6 +22,7 @@ class Pid {
   double kd_;
   double outputMin_;
   double outputMax_;
+  double integral_{0.0};
   static bool isNonNegative(double x);
 };
 

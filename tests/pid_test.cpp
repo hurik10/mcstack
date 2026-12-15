@@ -79,5 +79,47 @@ TEST(Pid, ComputesProportionalForce) {
   EXPECT_NEAR(force.value, 5.0, 1e-9);
 }
 
+TEST(Pid, RejectsNonFiniteInput) {
+  Pid pid(PidGains{.kp = 1.0}, Force{-10.0}, Force{10.0});
+  const double nan = std::numeric_limits<double>::quiet_NaN();
+  const double inf = std::numeric_limits<double>::infinity();
+  for (const double target : {nan, inf, -inf}) {
+    SCOPED_TRACE(target);
+    EXPECT_THROW(pid.compute(Position{target}, Position{0.0}, Seconds{0.01}),
+                 std::invalid_argument);
+  }
+  for (const double position : {nan, inf, -inf}) {
+    SCOPED_TRACE(position);
+    EXPECT_THROW(pid.compute(Position{1.0}, Position{position}, Seconds{0.01}),
+                 std::invalid_argument);
+  }
+}
+TEST(Pid, AcceptsNegativeAndZeroInput) {
+  Pid pid(PidGains{.kp = 1.0}, Force{-10.0}, Force{10.0});
+
+  EXPECT_NO_THROW(pid.compute(Position{-1.0}, Position{-2.0}, Seconds{0.01}));
+  EXPECT_NO_THROW(pid.compute(Position{0.0}, Position{0.0}, Seconds{0.01}));
+}
+
+TEST(Pid, IntegratesError) {
+  Pid pid(PidGains{.ki = 10.0}, Force{-100.0}, Force{100.0});
+
+  const Force first = pid.compute(Position{1.0}, Position{0.0}, Seconds{0.1});
+  const Force second = pid.compute(Position{1.0}, Position{0.0}, Seconds{0.1});
+
+  EXPECT_NEAR(first.value, 1.0, 1e-9);
+  EXPECT_NEAR(second.value, 2.0, 1e-9);
+}
+
+TEST(Pid, DoesNotWindUp) {
+  Pid pid(PidGains{.kp = 100.0, .ki = 100.0}, Force{-10.0}, Force{10.0});
+
+  for (int i = 0; i < 100; ++i) {
+    pid.compute(Position{1.0}, Position{0.0}, Seconds{0.01});
+  }
+  const Force force = pid.compute(Position{1.0}, Position{1.01}, Seconds{0.01});
+  EXPECT_NEAR(force.value, -1.01, 1e-9);
+}
+
 }  // namespace
 }  // namespace mcstack

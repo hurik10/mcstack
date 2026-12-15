@@ -7,6 +7,15 @@
 #include "mcstack/units.hpp"
 
 namespace mcstack {
+namespace {
+
+void requireFinite(double value, const char* message) {
+  if (!std::isfinite(value)) {
+    throw std::invalid_argument(message);
+  }
+}
+
+}  // namespace
 
 bool Pid::isNonNegative(double x) { return std::isfinite(x) && x >= 0.0; }
 
@@ -27,9 +36,20 @@ Force Pid::compute(Position target, Position position, Seconds dt) {
   if (!std::isfinite(dt.value) || dt.value <= 0.0) {
     throw std::invalid_argument("dt must be finite and > 0");
   }
+  requireFinite(target.value, "target must be finite");
+  requireFinite(position.value, "position must be finite");
 
   const double error = target.value - position.value;
-  const double output = kp_ * error;
+  const double proportional = kp_ * error;
+  const double candidateIntegral = integral_ + (ki_ * error * dt.value);
+  const double unlimited = proportional + candidateIntegral;
+  const bool pushesFurther =
+      (unlimited > outputMax_ && error > 0.0) || (unlimited < outputMin_ && error < 0.0);
+  if (!pushesFurther) {
+    integral_ = candidateIntegral;
+  }
+
+  const double output = proportional + integral_;
   return Force{std::clamp(output, outputMin_, outputMax_)};
 }
 
