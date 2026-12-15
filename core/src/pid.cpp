@@ -1,18 +1,25 @@
 #include "mcstack/pid.hpp"
 
 #include <algorithm>
+#include <cmath>
+#include <stdexcept>
 
 #include "mcstack/units.hpp"
 
 namespace mcstack {
+
+bool Pid::isNonNegative(double x) { return std::isfinite(x) && x >= 0.0; }
 
 Pid::Pid(PidGains gains, Force outputMin, Force outputMax)
     : kp_(gains.kp),
       ki_(gains.ki),
       kd_(gains.kd),
       outputMin_(outputMin.value),
-      outputMax_(outputMax.value) {}
-
+      outputMax_(outputMax.value) {
+  if (!isNonNegative(kp_) || !isNonNegative(ki_) || !isNonNegative(kd_)) {
+    throw std::invalid_argument("gains must be finite and >= 0");
+  }
+}
 Force Pid::compute(Position target, Position position, Seconds /* dt */) {
   const double error = target.value - position.value;
   const double output = kp_ * error;

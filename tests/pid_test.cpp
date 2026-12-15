@@ -2,8 +2,25 @@
 
 #include <gtest/gtest.h>
 
+#include <limits>
+#include <stdexcept>
+
 namespace mcstack {
 namespace {
+Pid makePid(PidGains gains) { return Pid(gains, Force{-10.0}, Force{10.0}); }
+
+TEST(Pid, RejectsInvalidGain) {
+  const double nan = std::numeric_limits<double>::quiet_NaN();
+  const double inf = std::numeric_limits<double>::infinity();
+
+  for (const double bad : {-1.0, nan, inf, -inf}) {
+    EXPECT_THROW(makePid(PidGains{.kp = bad}), std::invalid_argument);
+    EXPECT_THROW(makePid(PidGains{.ki = bad}), std::invalid_argument);
+    EXPECT_THROW(makePid(PidGains{.kd = bad}), std::invalid_argument);
+  }
+}
+
+TEST(Pid, AcceptsZeroGains) { EXPECT_NO_THROW(makePid(PidGains{})); }
 
 TEST(Pid, OutputIsLimitedToMaximum) {
   Pid pid(PidGains{.kp = 100.0}, Force{-10.0}, Force{10.0});

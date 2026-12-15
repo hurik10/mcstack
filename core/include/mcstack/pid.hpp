@@ -22,6 +22,7 @@ class Pid {
   double kd_;
   double outputMin_;
   double outputMax_;
+  static bool isNonNegative(double x);
 };
 
 }  // namespace mcstack
