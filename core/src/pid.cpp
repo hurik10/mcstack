@@ -41,16 +41,29 @@ Force Pid::compute(Position target, Position position, Seconds dt) {
 
   const double error = target.value - position.value;
   const double proportional = kp_ * error;
+
+  double derivative = 0.0;
+  if (previousPosition_) {
+    derivative = -kd_ * (position.value - *previousPosition_) / dt.value;
+  }
+
   const double candidateIntegral = integral_ + (ki_ * error * dt.value);
-  const double unlimited = proportional + candidateIntegral;
+  const double unlimited = proportional + candidateIntegral + derivative;
   const bool pushesFurther =
       (unlimited > outputMax_ && error > 0.0) || (unlimited < outputMin_ && error < 0.0);
   if (!pushesFurther) {
     integral_ = candidateIntegral;
   }
 
-  const double output = proportional + integral_;
+  previousPosition_ = position.value;
+
+  const double output = proportional + integral_ + derivative;
   return Force{std::clamp(output, outputMin_, outputMax_)};
+}
+
+void Pid::reset() {
+  integral_ = 0.0;
+  previousPosition_.reset();
 }
 
 }  // namespace mcstack

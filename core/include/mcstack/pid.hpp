@@ -1,4 +1,5 @@
 #pragma once
+#include <optional>
 
 #include "mcstack/units.hpp"
 
@@ -16,6 +17,8 @@ class Pid {
 
   Force compute(Position target, Position position, Seconds dt);
 
+  void reset();
+
  private:
   double kp_;
   double ki_;
@@ -23,6 +26,7 @@ class Pid {
   double outputMin_;
   double outputMax_;
   double integral_{0.0};
+  std::optional<double> previousPosition_;
   static bool isNonNegative(double x);
 };
 
