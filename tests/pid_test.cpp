@@ -21,5 +21,13 @@ TEST(Pid, OutputIsLimitedToMinimum) {
   EXPECT_DOUBLE_EQ(force.value, -10.0);
 }
 
+TEST(Pid, ComputesProportionalForce) {
+  Pid pid(PidGains{.kp = 2.0}, Force{-100.0}, Force{100.0});
+
+  const Force force = pid.compute(Position{3.0}, Position{0.5}, Seconds{0.1});
+
+  EXPECT_NEAR(force.value, 5.0, 1e-9);
+}
+
 }  // namespace
 }  // namespace mcstack
